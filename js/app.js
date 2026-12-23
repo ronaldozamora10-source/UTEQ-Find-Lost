@@ -35,6 +35,42 @@ let tipo = "Todos";
 let criterios = {};
 let temporizador;
 
+// La consulta de ejemplo es independiente de los reportes del campus.
+const cargar = $("#cargar");
+cargar.addEventListener("click", cargarPerfiles);
+
+async function cargarPerfiles() {
+  const estado = $("#estado-api");
+  const panel = $("#perfiles");
+  cargar.disabled = true;
+  estado.textContent = "Cargando perfiles…";
+  panel.replaceChildren();
+  try {
+    const respuesta = await fetch("https://jsonplaceholder.typicode.com/users", {
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!respuesta.ok) throw new Error("Respuesta HTTP " + respuesta.status);
+    const usuarios = await respuesta.json();
+    if (!Array.isArray(usuarios)) throw new Error("Formato inesperado");
+    const lista = usuarios.filter(u => u?.name && u?.username && u?.address?.city).slice(0, 3);
+    for (const usuario of lista) {
+      const tarjeta = document.createElement("article");
+      const nombre = document.createElement("h3");
+      const datosPerfil = document.createElement("p");
+      nombre.textContent = usuario.name;
+      datosPerfil.textContent = "@" + usuario.username + " · " + usuario.address.city;
+      tarjeta.append(nombre, datosPerfil);
+      panel.append(tarjeta);
+    }
+    estado.textContent = lista.length ? "Perfiles cargados: " + lista.length + "." : "No hay perfiles disponibles.";
+  } catch {
+    estado.textContent = "No se pudieron cargar los perfiles. Revisa tu conexión y vuelve a intentarlo.";
+  } finally {
+    cargar.disabled = false;
+    if (document.activeElement === document.body) cargar.focus({ preventScroll: true });
+  }
+}
+
 function persistir() {
   try {
     localStorage.setItem(clave, JSON.stringify(datos));
@@ -56,6 +92,7 @@ function notificar(texto) {
 function guardarCambios(texto) {
   const guardado = persistir();
   mostrarReportes();
+  if (document.activeElement === document.body) $("#titulo-lista").focus();
   notificar(guardado ? texto : "Sin almacenamiento disponible. El cambio durará hasta recargar la página.");
 }
 
@@ -110,11 +147,16 @@ function cerrarMenu() {
 
 function cambiarVista() {
   const destino = location.hash.slice(1);
+  if (destino === "titulo-lista") return;
   seccion = Object.hasOwn(titulos, destino) ? destino : "inicio";
   todos("#menu a").forEach(a => {
     if (a.hash === "#" + seccion) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  for (const id of ["mis-reportes", "guardados", "resueltos"]) {
+    document.getElementById(id).hidden = seccion !== id;
+  }
+  $("#directorio").hidden = seccion !== "inicio";
   $("#titulo-lista").textContent = titulos[seccion];
   $("#seccion").textContent = seccion === "inicio" ? "Reportes del campus" : titulos[seccion];
   cerrarMenu();
@@ -138,9 +180,23 @@ document.addEventListener("keydown", e => {
 todos('a[href^="#"]').forEach(a => a.onclick = () => {
   a.closest("dialog")?.close();
   cerrarMenu();
-  if (a.hash === location.hash) cambiarVista();
+  if (a.hash === location.hash) {
+    cambiarVista();
+    $("#titulo-lista").focus({ preventScroll: true });
+  }
 });
-window.addEventListener("hashchange", cambiarVista);
+window.addEventListener("hashchange", () => {
+  cambiarVista();
+  $("#titulo-lista").focus({ preventScroll: true });
+});
+$(".saltar").onclick = e => {
+  e.preventDefault();
+  cerrarMenu();
+  $("#titulo-lista").focus();
+};
+menu.addEventListener("focusout", e => {
+  if (e.relatedTarget && !menu.contains(e.relatedTarget)) cerrarMenu();
+});
 
 function abrir(id) {
   const actual = $("dialog[open]");
@@ -235,7 +291,7 @@ buscador.addEventListener("input", mostrarReportes);
 $("#buscador").onsubmit = e => {
   e.preventDefault();
   mostrarReportes();
-  buscador.blur();
+
 };
 $("#orden").onchange = mostrarReportes;
 $("[data-limpiar]").onclick = limpiar;
@@ -310,10 +366,11 @@ function crearTarjeta(r) {
   ponerImagen($(".foto", nodo), r);
   const ver = $(".ver", nodo);
   $("h2", nodo).textContent = r.nombre;
-  ver.setAttribute("aria-label", "Ver reporte de " + r.nombre + " · " + r.tipo);
+  $(".texto", ver).textContent = " de " + r.nombre + " · " + r.tipo;
   ver.onclick = () => verDetalle(r);
   $(".lugar", nodo).textContent = r.lugar;
-  const tiempo = $("time", nodo);
+  const tiempo = document.createElement("time");
+  $(".tiempo", nodo).append(tiempo);
   tiempo.dateTime = new Date(r.creado).toISOString();
   tiempo.textContent = hace(r.creado);
   tiempo.title = new Date(r.creado).toLocaleString("es-EC");
@@ -321,13 +378,13 @@ function crearTarjeta(r) {
   const boton = $(".guardar", nodo);
   const guardado = datos.guardados.includes(r.id);
   boton.setAttribute("aria-pressed", String(guardado));
-  boton.setAttribute("aria-label", (guardado ? "Quitar de guardados" : "Guardar") + " · " + r.nombre);
-  boton.title = guardado ? "Quitar de guardados" : "Guardar reporte";
+  boton.setAttribute("aria-label", "Guardar en favoritos · " + r.nombre);
+
   boton.dataset.id = r.id;
   boton.onclick = () => {
     guardarFavorito(r);
     const siguiente = Array.from(todos(".guardar")).find(b => b.dataset.id === r.id);
-    (siguiente || $("#titulo-lista")).focus({ preventScroll: true });
+    (siguiente || $("#titulo-lista")).focus();
   };
   return nodo;
 }
@@ -344,7 +401,7 @@ function verDetalle(r) {
   $("#td").textContent = r.nombre;
   ponerImagen($("#detalle .foto"), r);
   const fecha = new Date(r.fecha + "T12:00:00").toLocaleDateString("es-EC", { dateStyle: "medium" });
-  $("#detalle .subtitulo").textContent = [r.lugar, fecha, r.categoria].join(" · ");
+  $("#detalle .subtitulo").textContent = [r.lugar, fecha, r.hora, r.categoria].filter(Boolean).join(" · ");
   $("#texto-detalle").textContent = r.descripcion;
   const panel = $("#coincidencias");
   panel.replaceChildren();
@@ -473,7 +530,7 @@ formulario.onsubmit = async e => {
     limpiar();
     $("#orden").value = "nuevo";
     guardarCambios(cantidad ? "Reporte creado. Revisa las coincidencias en la campana." : "Reporte guardado en Mis reportes");
-    $("#listado").scrollIntoView({ block: "start" });
+    $("#resultados .ver")?.focus();
   } catch (fallo) {
     error.textContent = fallo.message;
   } finally {
