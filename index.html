@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es-EC">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindU | Objetos perdidos y encontrados · UTEQ</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <a class="marca" href="#inicio">
+      <img class="escudo" src="img/uteq.png" width="40" height="48" alt="Escudo de la UTEQ">
+      <strong>FindU</strong>
+    </a>
+    <span class="universidad">Universidad Técnica Estatal de Quevedo</span>
+    <div class="cuenta">
+      <button id="avisos" title="Notificaciones">
+        <span class="i campana" aria-hidden="true"></span>
+        <span class="texto">Notificaciones</span>
+      </button>
+      <button class="perfil" aria-label="Estudiante" data-abrir="perfil">
+        <span class="i usuario" aria-hidden="true"></span>
+        Estudiante
+        <span class="i flecha" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <nav id="menu" aria-label="Menú principal">
+    <button id="hamburguesa" aria-label="Menú" aria-expanded="false" aria-controls="secciones" title="Menú">
+      <span class="i barras" aria-hidden="true"></span><span>Menú</span>
+    </button>
+    <div id="secciones">
+      <a href="#inicio" title="Inicio" aria-current="page">
+        <span class="i inicio" aria-hidden="true"></span><span>Inicio</span>
+      </a>
+      <a href="#mis-reportes" title="Mis reportes">
+        <span class="i archivo" aria-hidden="true"></span><span>Mis reportes</span>
+      </a>
+      <a href="#guardados" title="Guardados">
+        <span class="i marcador" aria-hidden="true"></span><span>Guardados</span>
+      </a>
+      <a href="#resueltos" title="Resueltos">
+        <span class="i listo" aria-hidden="true"></span><span>Resueltos</span>
+      </a>
+      <button data-abrir="guia" title="Cómo funciona">
+        <span class="i ayuda" aria-hidden="true"></span><span>Cómo funciona</span>
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="ruta">
+      <a href="#inicio">Inicio</a> / <span id="seccion">Reportes del campus</span>
+    </div>
+    <div class="titulo">
+      <h1 id="titulo-lista" tabindex="-1">Objetos perdidos y encontrados</h1>
+      <button class="boton primario" data-abrir="nuevo">
+        <span class="i mas" aria-hidden="true"></span>Reportar objeto
+      </button>
+    </div>
+
+    <form id="buscador" role="search">
+      <label class="control busqueda">
+        <span class="i lupa" aria-hidden="true"></span>
+        <input type="search" id="consulta" aria-label="Buscar objeto" placeholder="Buscar por objeto, marca o lugar..." maxlength="90">
+      </label>
+      <label class="control">
+        <span class="i cuadricula" aria-hidden="true"></span>
+        <select name="categoria" aria-label="Categoría">
+          <option value="">Todas las categorías</option>
+          <option>Mochilas y bolsos</option>
+          <option>Tecnología</option>
+          <option>Llaves</option>
+          <option>Botellas y termos</option>
+          <option>Útiles de estudio</option>
+          <option>Billeteras</option>
+          <option>Accesorios</option>
+          <option>Documentos</option>
+          <option>Ropa</option>
+          <option>Otros</option>
+        </select>
+      </label>
+      <label class="control">
+        <span class="i pin" aria-hidden="true"></span>
+        <select name="lugar" aria-label="Ubicación">
+          <option value="">Todas las ubicaciones</option>
+          <option>Biblioteca Central</option>
+          <option>Cafetería</option>
+          <option>Bloque de Ingeniería</option>
+          <option>Canchas deportivas</option>
+          <option>Laboratorio de Cómputo</option>
+          <option>Auditorio</option>
+          <option>Entrada principal</option>
+          <option>Parqueadero</option>
+          <option>Áreas verdes</option>
+          <option>Otro lugar del campus</option>
+        </select>
+      </label>
+      <button type="button" class="control" id="filtrar">
+        <span class="i calendario" aria-hidden="true"></span>Fecha
+        <span class="i flecha" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <section id="listado" aria-label="Reportes">
+      <div class="controles">
+        <div id="tipos" role="group" aria-label="Tipo de reporte">
+          <button data-tipo="Todos" aria-pressed="true">Todos <span>8</span></button>
+          <button data-tipo="Perdido" aria-pressed="false">Perdidos <span>4</span></button>
+          <button data-tipo="Encontrado" aria-pressed="false">Encontrados <span>4</span></button>
+        </div>
+        <label class="orden">
+          <span class="i ordenar" aria-hidden="true"></span>
+          <select id="orden" aria-label="Ordenar reportes">
+            <option value="nuevo">Más recientes</option>
+            <option value="viejo">Más antiguos</option>
+            <option value="nombre">Nombre A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div id="resumen" hidden>
+        <span></span>
+        <button class="enlace" data-limpiar>Limpiar filtros</button>
+      </div>
+      <p id="anuncio" class="texto" role="status"></p>
+
+      <div id="resultados">
+        <article class="tarjeta" id="mochila" data-categoria="Mochilas y bolsos" data-minutos="15">
+          <div class="foto">
+            <img src="img/mochila.jpg" alt="Mochila negra" width="539" height="358">
+            <span class="etiqueta perdido">Perdido</span>
+          </div>
+          <h2>Mochila negra</h2>
+          <p class="lugar">Biblioteca Central</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Mochila de tela negra con un bolsillo frontal y un pequeño parche de cuero. La dejé junto a una mesa de estudio.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="audifonos" data-categoria="Tecnología" data-minutos="38">
+          <div class="foto">
+            <img src="img/audifonos.jpg" alt="AirPods Pro" width="539" height="358">
+            <span class="etiqueta encontrado">Encontrado</span>
+          </div>
+          <h2>AirPods Pro</h2>
+          <p class="lugar">Cafetería</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Audífonos inalámbricos blancos con su estuche de carga. Estaban en una mesa de la cafetería.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="llaves" data-categoria="Llaves" data-minutos="65">
+          <div class="foto">
+            <img src="img/llaves.jpg" alt="Llavero con tres llaves" width="539" height="358">
+            <span class="etiqueta encontrado">Encontrado</span>
+          </div>
+          <h2>Llavero con tres llaves</h2>
+          <p class="lugar">Bloque de Ingeniería</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Juego de tres llaves con un llavero tejido azul. Lo encontré en una banca del bloque.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="botella" data-categoria="Botellas y termos" data-minutos="125">
+          <div class="foto">
+            <img src="img/botella.jpg" alt="Botella térmica azul" width="539" height="358">
+            <span class="etiqueta perdido">Perdido</span>
+          </div>
+          <h2>Botella térmica azul</h2>
+          <p class="lugar">Canchas deportivas</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Termo de color celeste con tapa metálica. La última vez que lo vi estaba cerca de la cancha.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="calculadora" data-categoria="Útiles de estudio" data-minutos="192">
+          <div class="foto">
+            <img src="img/calculadora.jpg" alt="Calculadora científica" width="539" height="358">
+            <span class="etiqueta perdido">Perdido</span>
+          </div>
+          <h2>Calculadora científica</h2>
+          <p class="lugar">Laboratorio de Cómputo</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Calculadora negra con botones grises. La olvidé después de una práctica.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="cuaderno" data-categoria="Útiles de estudio" data-minutos="290">
+          <div class="foto">
+            <img src="img/cuaderno.jpg" alt="Cuaderno azul" width="539" height="358">
+            <span class="etiqueta encontrado">Encontrado</span>
+          </div>
+          <h2>Cuaderno azul</h2>
+          <p class="lugar">Áreas verdes</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Cuaderno de espiral con pasta dura azul y una banda elástica negra.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="billetera" data-categoria="Billeteras" data-minutos="1450">
+          <div class="foto">
+            <img src="img/billetera.jpg" alt="Billetera de cuero" width="539" height="358">
+            <span class="etiqueta perdido">Perdido</span>
+          </div>
+          <h2>Billetera de cuero</h2>
+          <p class="lugar">Auditorio</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Billetera café de cuero, sin cierre. Creo que se cayó al salir del auditorio.</p>
+          </details>
+        </article>
+
+        <article class="tarjeta" id="lentes" data-categoria="Accesorios" data-minutos="3000">
+          <div class="foto">
+            <img src="img/lentes.jpg" alt="Lentes de lectura" width="539" height="358">
+            <span class="etiqueta encontrado">Encontrado</span>
+          </div>
+          <h2>Lentes de lectura</h2>
+          <p class="lugar">Biblioteca Central</p>
+          <details>
+            <summary>Ver detalles</summary>
+            <p>Gafas de marco marrón con pequeñas manchas oscuras. Estaban sobre un escritorio.</p>
+          </details>
+        </article>
+
+      </div>
+
+      <div id="vacio" hidden>
+        <h2>Sin resultados</h2>
+        <p>Prueba con otra búsqueda.</p>
+        <button class="boton secundario">Limpiar filtros</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Universidad Técnica Estatal de Quevedo</span>
+    <span>FindU · Prototipo académico</span>
+  </footer>
+
+  <template id="tarjeta">
+    <article class="tarjeta">
+      <div class="foto"><span class="etiqueta"></span></div>
+      <h2></h2>
+      <p class="lugar"></p>
+      <p class="tiempo"><time></time></p>
+      <div class="acciones">
+        <button class="ver"><span class="i ojo" aria-hidden="true"></span>Ver detalles</button>
+        <button class="guardar" aria-label="Guardar reporte">
+          <span class="i marcador" aria-hidden="true"></span>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="filtros" aria-labelledby="tf">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tf">Filtrar por fecha</h2>
+    <form id="form-filtros" class="campos">
+      <fieldset class="doble">
+        <legend>Fecha de pérdida o hallazgo</legend>
+        <label>Desde<input type="date" name="desde"></label>
+        <label>Hasta<input type="date" name="hasta"></label>
+      </fieldset>
+      <div class="pie">
+        <button type="reset" class="enlace">Restablecer</button>
+        <button class="boton primario">Aplicar filtros</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="perfil" aria-labelledby="tp">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tp">Perfil de estudiante</h2>
+    <p class="nota">Perfil de demostración. La actividad se guarda en este navegador.</p>
+    <a class="fila-aviso" href="#mis-reportes">Mis reportes</a>
+    <a class="fila-aviso" href="#guardados">Guardados</a>
+    <a class="fila-aviso" href="#resueltos">Resueltos</a>
+  </dialog>
+
+  <dialog id="nuevo" aria-labelledby="tn">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tn">Reportar objeto</h2>
+    <form id="form-reporte" class="campos">
+      <div class="elegir" role="radiogroup" aria-label="Tipo de reporte">
+        <label><input type="radio" name="tipo" value="Perdido" checked>Lo perdí</label>
+        <label><input type="radio" name="tipo" value="Encontrado">Lo encontré</label>
+      </div>
+      <label>Nombre del objeto<input name="nombre" required maxlength="65" placeholder="Ej. Mochila negra" pattern=".*\S.*"></label>
+      <div class="doble">
+        <label>Categoría<select name="categoria" required><option value="">Selecciona</option></select></label>
+        <label>Fecha del suceso<input type="date" name="fecha" required></label>
+      </div>
+      <label>Ubicación en el campus<select name="lugar" required><option value="">Selecciona un lugar</option></select></label>
+      <label>Descripción<textarea name="descripcion" rows="3" required maxlength="500" placeholder="Color, marca y detalles visibles. Evita datos personales."></textarea></label>
+      <label>Fotografía opcional<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="nota">Esta versión guarda el reporte únicamente en este navegador.</p>
+      <p class="error" role="alert"></p>
+      <button class="boton primario">Guardar reporte</button>
+    </form>
+  </dialog>
+
+  <dialog id="detalle" aria-labelledby="td">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="td"></h2>
+    <div class="foto"><span class="etiqueta"></span></div>
+    <p class="subtitulo"></p>
+    <p id="texto-detalle"></p>
+    <div id="coincidencias"></div>
+    <div class="pie" id="acciones-detalle"></div>
+  </dialog>
+
+  <dialog id="notificaciones" aria-labelledby="ta">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="ta">Notificaciones</h2>
+    <div id="lista-avisos"></div>
+  </dialog>
+
+  <dialog id="guia" aria-labelledby="tg">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tg">Cómo funciona FindU</h2>
+    <h3>Busca en el campus</h3>
+    <p>Si perdiste algo, revisa los objetos encontrados. Si lo encontraste, revisa los perdidos. Usa el marcador para guardar un reporte.</p>
+    <h3>Registra lo que pasó</h3>
+    <p>En «Reportar objeto», indica el lugar y la fecha. Reserva algún detalle que solo el dueño pueda reconocer.</p>
+    <h3>Revisa las coincidencias</h3>
+    <p>Abre «Mis reportes» o la campana para ver posibles coincidencias por categoría y nombre. Comprueba la propiedad antes de entregar un objeto y marca tu reporte como resuelto.</p>
+    <p class="nota">Prototipo académico independiente. Los ocho reportes iniciales son ficticios. Solo tú ves tus cambios en este navegador. La aplicación todavía no envía mensajes ni solicitudes a la universidad.</p>
+  </dialog>
+
+  <dialog id="confirmar" aria-labelledby="tc">
+    <button class="icono cerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="tc">Eliminar reporte</h2>
+    <p>El reporte y su foto se eliminarán de este navegador. No podrás recuperarlos.</p>
+    <div class="pie"><button class="boton secundario cancelar">Cancelar</button><button class="boton peligro">Eliminar</button></div>
+  </dialog>
+
+  <div class="mensaje" id="mensaje" role="status" hidden></div>
+</body>
+</html>
