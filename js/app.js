@@ -15,6 +15,29 @@ const titulos = {
 };
 const clave = "findu.uteq.v1";
 
+const tema = $("#tema");
+const claveTema = "findu.tema";
+
+function aplicarTema(oscuro) {
+  document.documentElement.classList.toggle("oscuro", oscuro);
+  tema.setAttribute("aria-pressed", String(oscuro));
+  tema.title = oscuro ? "Cambiar al modo claro" : "Cambiar al modo oscuro";
+}
+
+try {
+  aplicarTema(localStorage.getItem(claveTema) === "oscuro");
+} catch {
+  aplicarTema(false);
+}
+
+tema.addEventListener("click", () => {
+  const oscuro = tema.getAttribute("aria-pressed") !== "true";
+  aplicarTema(oscuro);
+  try {
+    localStorage.setItem(claveTema, oscuro ? "oscuro" : "claro");
+  } catch { /* Sin almacenamiento, el cambio dura hasta recargar. */ }
+});
+
 function fechaLocal(fecha) {
   const local = new Date(fecha);
   local.setMinutes(local.getMinutes() - local.getTimezoneOffset());
@@ -35,7 +58,6 @@ let tipo = "Todos";
 let criterios = {};
 let temporizador;
 
-// La consulta de ejemplo es independiente de los reportes del campus.
 const cargar = $("#cargar");
 cargar.addEventListener("click", cargarPerfiles);
 
