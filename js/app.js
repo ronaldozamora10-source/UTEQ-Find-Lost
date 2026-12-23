@@ -119,10 +119,12 @@ function guardarCambios(texto) {
 }
 
 const ejemplos = Array.from(todos("#resultados article"), articulo => {
+  const imagen = $(".foto img", articulo);
   const creado = datos.inicio - Number(articulo.dataset.minutos) * 60000;
   return {
     id: articulo.id,
-    foto: $(".foto img", articulo)?.getAttribute("src") || "",
+    foto: imagen?.getAttribute("src") || "",
+    original: imagen?.dataset.original,
     nombre: $("h2", articulo).textContent,
     tipo: $(".etiqueta", articulo).textContent,
     categoria: articulo.dataset.categoria,
@@ -356,17 +358,18 @@ filtros.onsubmit = e => {
   mostrarReportes();
 };
 
-function ponerImagen(nodo, r) {
+function ponerImagen(nodo, r, indice = 0) {
   $("img", nodo)?.remove();
   nodo.classList.toggle("sin-imagen", !r.foto);
   if (r.foto) {
     const imagen = document.createElement("img");
     imagen.alt = r.nombre;
-    // Si falta la foto, se muestra el icono definido en el CSS.
     imagen.onerror = () => {
       imagen.parentElement?.classList.add("sin-imagen");
       imagen.remove();
     };
+    if (indice === 0) imagen.fetchPriority = "high";
+    else imagen.loading = "lazy";
     imagen.src = r.foto;
     nodo.prepend(imagen);
   }
@@ -383,9 +386,9 @@ function guardarFavorito(r) {
   guardarCambios(yaGuardado ? "Se quitó de Guardados" : "Reporte guardado");
 }
 
-function crearTarjeta(r) {
+function crearTarjeta(r, indice) {
   const nodo = $("#tarjeta").content.firstElementChild.cloneNode(true);
-  ponerImagen($(".foto", nodo), r);
+  ponerImagen($(".foto", nodo), r, indice);
   const ver = $(".ver", nodo);
   $("h2", nodo).textContent = r.nombre;
   $(".texto", ver).textContent = " de " + r.nombre + " · " + r.tipo;
@@ -421,7 +424,7 @@ function boton(texto, clase, accion) {
 
 function verDetalle(r) {
   $("#td").textContent = r.nombre;
-  ponerImagen($("#detalle .foto"), r);
+  ponerImagen($("#detalle .foto"), { ...r, foto: r.original || r.foto });
   const fecha = new Date(r.fecha + "T12:00:00").toLocaleDateString("es-EC", { dateStyle: "medium" });
   $("#detalle .subtitulo").textContent = [r.lugar, fecha, r.hora, r.categoria].filter(Boolean).join(" · ");
   $("#texto-detalle").textContent = r.descripcion;
